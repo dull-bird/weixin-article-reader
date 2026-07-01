@@ -9,19 +9,19 @@
 使用 `skills` npm CLI 安装到 OpenClaw：
 
 ```bash
-npx skills add dull-bird/weixin-gongzhonghao-yuedu.skill -g -a openclaw -y
+npx skills add dull-bird/wechat-official-account-reader.skill -g -a openclaw -y
 ```
 
 安装到所有支持的 agent：
 
 ```bash
-npx skills add dull-bird/weixin-gongzhonghao-yuedu.skill -g --all
+npx skills add dull-bird/wechat-official-account-reader.skill -g --all
 ```
 
 也可以使用 OpenClaw 原生命令安装：
 
 ```bash
-npx openclaw skills install git:https://github.com/dull-bird/weixin-gongzhonghao-yuedu.skill --global --force-install
+npx openclaw skills install git:https://github.com/dull-bird/wechat-official-account-reader.skill --global --force-install
 ```
 
 > 注意：`skills` npm CLI 当前使用的是 `add` 子命令，不是 `install`。
@@ -74,5 +74,3 @@ JSON 输出包含：
 这个 skill 只读取微信服务器公开返回的文章 HTML。它不会使用 Cookie、微信登录态、付费绕过、私密权限或其他访问控制绕过手段。
 
 内部 skill 名称仍是 `weixin-article-reader`，因为 Agent Skill 的 `SKILL.md` frontmatter 名称需要使用 ASCII hyphen-case。
-
-> GitHub 仓库 URL 使用 ASCII slug `weixin-gongzhonghao-yuedu.skill`；中文名「微信公众号阅读.skill」保留为 README 标题和展示名称。
