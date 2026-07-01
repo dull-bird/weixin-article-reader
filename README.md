@@ -1,72 +1,76 @@
-# weixin-article-reader
+# 微信公众号阅读.skill
 
-An agent skill for reading public WeChat Official Account articles from `mp.weixin.qq.com` links.
+一个用于读取公开微信公众号文章的 Agent Skill，支持 `mp.weixin.qq.com` 链接。
 
-It avoids a common failure mode where WeChat returns `HTTP 200 text/html` but the page is only a verification or shell page. The skill treats extraction as successful only when the HTML contains `id="js_content"`. If the normal fetch lacks that node, it retries with a mobile WeChat/MicroMessenger User-Agent and extracts the public article HTML returned by WeChat.
+它解决的是一个常见问题：微信经常返回 `HTTP 200 text/html`，但页面实际只是验证页或空壳脚本页，不包含正文。这个 skill 不会只凭 HTTP 200 判断成功，而是检查 HTML 里是否存在 `id="js_content"`。如果普通抓取没有正文节点，会自动换成微信内置浏览器风格的移动 User-Agent 重试，然后抽取公开返回的文章 HTML。
 
-## Install
+## 安装
 
-With the `skills` npm CLI:
-
-```bash
-npx skills add dull-bird/weixin-article-reader -g -a openclaw -y
-```
-
-Install for all supported agents:
+使用 `skills` npm CLI 安装到 OpenClaw：
 
 ```bash
-npx skills add dull-bird/weixin-article-reader -g --all
+npx skills add dull-bird/微信公众号阅读.skill -g -a openclaw -y
 ```
 
-OpenClaw native install:
+安装到所有支持的 agent：
 
 ```bash
-npx openclaw skills install git:https://github.com/dull-bird/weixin-article-reader --global --force-install
+npx skills add dull-bird/微信公众号阅读.skill -g --all
 ```
 
-## Use
+也可以使用 OpenClaw 原生命令安装：
 
-Ask your agent to read or summarize a WeChat Official Account article URL:
+```bash
+npx openclaw skills install git:https://github.com/dull-bird/微信公众号阅读.skill --global --force-install
+```
+
+> 注意：`skills` npm CLI 当前使用的是 `add` 子命令，不是 `install`。
+
+## 使用
+
+直接把微信公众号文章链接发给 agent：
 
 ```text
-Read this WeChat article: https://mp.weixin.qq.com/s/...
+帮我阅读并总结这篇微信公众号文章：https://mp.weixin.qq.com/s/...
 ```
 
-You can also run the script directly:
+也可以直接运行脚本：
 
 ```bash
 python3 scripts/read_weixin_article.py 'https://mp.weixin.qq.com/s/...' --format md
 python3 scripts/read_weixin_article.py 'https://mp.weixin.qq.com/s/...' --format json
 ```
 
-Save Markdown output:
+保存为 Markdown：
 
 ```bash
 python3 scripts/read_weixin_article.py 'https://mp.weixin.qq.com/s/...' --format md --output article.md
 ```
 
-## Output
+## 输出字段
 
-JSON output includes:
+JSON 输出包含：
 
-- `ok`
-- `attempt`
-- `url`
-- `final_url`
-- `http_status`
-- `content_type`
-- `has_js_content`
-- `title`
-- `author`
-- `publish_time`
-- `create_time`
-- `ct`
-- `ct_beijing`
-- `paragraphs`
-- `text`
-- `images`
-- `diagnostics`
+- `ok`：是否成功抽取正文
+- `attempt`：使用普通桌面 UA 还是微信 UA
+- `url`：原始 URL
+- `final_url`：最终 URL
+- `http_status`：HTTP 状态码
+- `content_type`：响应类型
+- `has_js_content`：是否存在正文节点
+- `title`：标题
+- `author`：作者/公众号名
+- `publish_time`：发布时间
+- `create_time`：页面中的创建时间
+- `ct`：页面时间戳
+- `ct_beijing`：`ct` 换算后的北京时间
+- `paragraphs`：正文段落
+- `text`：合并后的正文
+- `images`：图片链接
+- `diagnostics`：失败或降级原因
 
-## Boundaries
+## 边界
 
-This skill only reads public article HTML returned by WeChat. It does not use cookies, login state, paywall bypasses, or private permissions.
+这个 skill 只读取微信服务器公开返回的文章 HTML。它不会使用 Cookie、微信登录态、付费绕过、私密权限或其他访问控制绕过手段。
+
+内部 skill 名称仍是 `weixin-article-reader`，因为 Agent Skill 的 `SKILL.md` frontmatter 名称需要使用 ASCII hyphen-case。
